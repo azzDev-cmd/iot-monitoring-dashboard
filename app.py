@@ -65,9 +65,6 @@ DASHBOARD_HTML = """
             padding: 6px 12px;
             border-radius: 999px;
             font-size: 0.85rem;
-            font-weight: 600;
-            background: var(--card);
-            border: 1px solid var(--border);
         }
         .dot {
             width: 10px;
@@ -82,7 +79,6 @@ DASHBOARD_HTML = """
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
             gap: 12px;
-            margin-bottom: 24px;
         }
         .stat-box {
             background: var(--card);
@@ -196,16 +192,12 @@ DASHBOARD_HTML = """
             <div class="stat-value" id="stat-total">0</div>
         </div>
         <div class="stat-box">
-            <div class="stat-label">Malformed Messages</div>
-            <div class="stat-value" id="stat-malformed">0</div>
+            <div class="stat-label">Active Topics</div>
+            <div class="stat-value" id="stat-active">0</div>
         </div>
         <div class="stat-box">
-            <div class="stat-label">Unsupported Topics</div>
-            <div class="stat-value" id="stat-unsupported">0</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">Last Refresh</div>
-            <div class="stat-value" id="stat-refresh">--:--:--</div>
+            <div class="stat-label">Connection Status</div>
+            <div class="stat-value" id="stat-status">--:--:--</div>
         </div>
     </section>
 
@@ -309,9 +301,10 @@ DASHBOARD_HTML = """
                 document.getElementById("broker-badge").textContent =
                     `Broker: ${status.broker}:${status.port}`;
                 document.getElementById("stat-total").textContent = status.total_messages ?? 0;
-                document.getElementById("stat-malformed").textContent = status.malformed_messages ?? 0;
-                document.getElementById("stat-unsupported").textContent = status.unsupported_topic_messages ?? 0;
-                document.getElementById("stat-refresh").textContent = formatTime(data.server_time);
+                document.getElementById("stat-active").textContent = Object.values(data.sensors)
+                    .filter(sensor => sensor.value !== null)
+                    .length;
+                document.getElementById("stat-status").textContent = status.connection;
 
                 const errBanner = document.getElementById("error-banner");
                 if (status.last_error) {
